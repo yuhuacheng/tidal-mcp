@@ -536,6 +536,86 @@ def get_playlist_tracks(playlist_id: str, limit: int = 100) -> dict:
     
 
 @mcp.tool()
+def search_tracks(query: str, limit: int = 10) -> dict:
+    """
+    Search for tracks on TIDAL by query string.
+    
+    USE THIS TOOL WHENEVER A USER ASKS FOR:
+    - "Search for a song"
+    - "Find tracks by [artist name]"
+    - "Look up [song title]"
+    - "Find [artist] - [song]"
+    - Any request to search or find specific tracks on TIDAL
+    
+    This function searches TIDAL's catalog for tracks matching the provided query.
+    The query can include artist name, track title, or both.
+    
+    When processing the results of this tool:
+    1. Present the search results in a clear, organized format
+    2. Include track name, artist, album, and TIDAL URL for each result
+    3. Show the track duration if available
+    4. If there are many results, focus on the most relevant matches
+    5. Suggest using the track IDs for playlist creation or further actions
+    
+    Args:
+        query: The search query (artist, track name, or combination)
+        limit: Maximum number of results to return (default: 10, max: 50)
+        
+    Returns:
+        A dictionary containing search results with track information
+    """
+    # First, check if the user is authenticated
+    auth_check = requests.get(f"{FLASK_APP_URL}/api/auth/status")
+    auth_data = auth_check.json()
+    
+    if not auth_data.get("authenticated", False):
+        return {
+            "status": "error",
+            "message": "You need to login to TIDAL first before searching tracks. Please use the tidal_login() function."
+        }
+    
+    # Validate query
+    if not query or not query.strip():
+        return {
+            "status": "error",
+            "message": "Search query cannot be empty."
+        }
+    
+    try:
+        # Call the Flask endpoint to search tracks
+        response = requests.get(
+            f"{FLASK_APP_URL}/api/search/tracks",
+            params={"query": query.strip(), "limit": limit}
+        )
+        
+        # Check if the request was successful
+        if response.status_code == 200:
+            data = response.json()
+            return {
+                "status": "success",
+                "query": data.get("query"),
+                "tracks": data.get("tracks", []),
+                "total_found": data.get("total_found", 0)
+            }
+        elif response.status_code == 401:
+            return {
+                "status": "error",
+                "message": "Not authenticated with TIDAL. Please login first using tidal_login()."
+            }
+        else:
+            error_data = response.json()
+            return {
+                "status": "error",
+                "message": f"Failed to search tracks: {error_data.get('error', 'Unknown error')}"
+            }
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": f"Failed to connect to TIDAL search service: {str(e)}"
+        }
+
+
+@mcp.tool()
 def delete_tidal_playlist(playlist_id: str) -> dict:
     """
     Deletes a TIDAL playlist by its ID.

@@ -380,6 +380,52 @@ def delete_playlist(playlist_id: str, session: BrowserSession):
         
     except Exception as e:
         return jsonify({"error": f"Error deleting playlist: {str(e)}"}), 500
+
+
+@app.route('/api/search/tracks', methods=['GET'])
+@requires_tidal_auth
+def search_tracks(session: BrowserSession):
+    """
+    Search for tracks on TIDAL by query string.
+    
+    Query parameters:
+    - query: The search query (artist, track name, or combination)
+    - limit: Maximum number of results to return (default: 10, max: 50)
+    
+    Returns:
+        JSON response with matching tracks
+    """
+    try:
+        # Get query parameter
+        query = request.args.get('query')
+        if not query:
+            return jsonify({"error": "Missing 'query' parameter"}), 400
+            
+        # Get limit from query parameter, default to 10 if not specified
+        limit = bound_limit(request.args.get('limit', default=10, type=int))
+        
+        # Search for tracks using TIDAL API
+        import tidalapi
+        search_results = session.search(query, models=[tidalapi.Track], limit=limit)
+        
+        if not search_results or 'tracks' not in search_results or not search_results['tracks']:
+            return jsonify({
+                "query": query,
+                "tracks": [],
+                "total_found": 0
+            })
+        
+        # Format track data
+        track_list = [format_track_data(track) for track in search_results['tracks']]
+        
+        return jsonify({
+            "query": query,
+            "tracks": track_list,
+            "total_found": len(track_list)
+        })
+        
+    except Exception as e:
+        return jsonify({"error": f"Error searching tracks: {str(e)}"}), 500
     
     
 if __name__ == '__main__':
