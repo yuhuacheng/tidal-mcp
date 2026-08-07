@@ -8,6 +8,49 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
+env/
+
+# pixi (local Python environment management — intentionally not committed)
+.pixi/
+pixi.lock
+pixi.toml
+
+# MCP Registry authentication tokens (IMPORTANT - contains secrets!)
+.mcpregistry_github_token
+.mcpregistry_registry_token
+
+# TIDAL session/authentication files
+tidal-session-oauth.json
+*.oauth.json
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude Code machine-specific config
+/.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker volumes/data
+docker-data/
+
+# Logs
+*.log
 
 # Others
 play.ipynb
+# pixi environments
+.pixi/*
+!.pixi/config.toml
