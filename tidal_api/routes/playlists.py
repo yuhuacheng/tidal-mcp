@@ -75,9 +75,10 @@ def get_playlists(session: BrowserSession) -> dict:
 def get_tracks_from_playlist(
     session: BrowserSession,
     playlist_id: str,
-    limit: int = None
+    limit: int = None,
+    offset: int = 0
 ) -> dict:
-    """Implementation logic for getting tracks from a playlist."""
+    """Implementation logic for getting one page of tracks from a playlist."""
     try:
         playlist = session.playlist(playlist_id)
         if not playlist:
@@ -95,19 +96,28 @@ def get_tracks_from_playlist(
                 else:
                     return []
 
-        # Fetch all tracks (or up to limit if specified)
+        # Fetch all tracks from the requested offset, or a bounded page when a
+        # limit is supplied.
         all_tracks = fetch_all_items(
             fetch_page,
             max_items=limit,
-            page_size=100
+            page_size=100,
+            start_offset=offset
         )
 
         track_list = [format_track_data(track) for track in all_tracks]
+        total_track_count = getattr(playlist, "num_tracks", len(track_list))
+        next_offset = offset + len(track_list)
+        has_more = next_offset < total_track_count
 
         return {
             "playlist_id": playlist.id,
             "tracks": track_list,
-            "total_tracks": len(track_list)
+            "total_tracks": len(track_list),
+            "total_track_count": total_track_count,
+            "offset": offset,
+            "next_offset": next_offset if has_more else None,
+            "has_more": has_more
         }, 200
 
     except Exception as e:

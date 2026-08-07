@@ -68,7 +68,8 @@ def get_user_playlists(make_tidal_request_func) -> Dict[str, Any]:
 def get_playlist_tracks(
     make_tidal_request_func,
     playlist_id: str,
-    limit: int = 100
+    limit: int = None,
+    offset: int = 0
 ) -> Dict[str, Any]:
     """Implementation logic for getting playlist tracks."""
     # Validate playlist_id
@@ -78,7 +79,9 @@ def get_playlist_tracks(
             "message": "A playlist ID is required. You can get playlist IDs by using the get_user_playlists() function."
         }
 
-    params = {"limit": limit}
+    params = {"offset": offset}
+    if limit is not None:
+        params["limit"] = limit
     result = make_tidal_request_func(f"/api/playlists/{playlist_id}/tracks", params)
 
     if result["status"] != "success":
@@ -88,7 +91,11 @@ def get_playlist_tracks(
     return {
         "status": "success",
         "tracks": data.get("tracks", []),
-        "track_count": data.get("total_tracks", 0)
+        "track_count": data.get("total_tracks", 0),
+        "total_track_count": data.get("total_track_count", 0),
+        "offset": data.get("offset", offset),
+        "next_offset": data.get("next_offset"),
+        "has_more": data.get("has_more", False)
     }
 
 

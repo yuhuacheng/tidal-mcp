@@ -86,7 +86,7 @@ def bound_limit(limit: int, max_n: int = 50) -> int:
     return limit
 
 
-def fetch_all_items(fetch_func, max_items=None, page_size=100):
+def fetch_all_items(fetch_func, max_items=None, page_size=100, start_offset=0):
     """
     Generic pagination helper to fetch all items from a paginated TIDAL API.
 
@@ -94,12 +94,13 @@ def fetch_all_items(fetch_func, max_items=None, page_size=100):
         fetch_func: Callable that takes (limit, offset) and returns items
         max_items: Optional maximum number of items to fetch (None = fetch all)
         page_size: Number of items to fetch per page (default: 100)
+        start_offset: Index of the first item to fetch (default: 0)
 
     Returns:
         List of all fetched items
     """
     all_items = []
-    offset = 0
+    offset = start_offset
 
     while True:
         # Calculate how many items to fetch in this batch

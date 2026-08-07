@@ -310,7 +310,7 @@ def get_user_playlists() -> TidalResponse:
 
 @mcp.tool()
 @requires_tidal_auth
-def get_playlist_tracks(playlist_id: str, limit: int = None) -> TidalResponse:
+def get_playlist_tracks(playlist_id: str, limit: int = None, offset: int = 0) -> TidalResponse:
     """
     Retrieves all tracks from a specified TIDAL playlist.
 
@@ -323,7 +323,8 @@ def get_playlist_tracks(playlist_id: str, limit: int = None) -> TidalResponse:
     - Any request to see what songs/tracks are in a specific playlist
 
     This function retrieves tracks from a specific playlist in the user's TIDAL account.
-    By default, it fetches ALL tracks using automatic pagination.
+    By default, it fetches ALL tracks using automatic pagination. Supply a
+    limit and offset to retrieve a smaller page from a large playlist.
     The playlist_id must be provided, which can be obtained from the get_user_playlists() function.
 
     When processing the results of this tool:
@@ -336,11 +337,13 @@ def get_playlist_tracks(playlist_id: str, limit: int = None) -> TidalResponse:
     Args:
         playlist_id: The TIDAL ID of the playlist to retrieve (required)
         limit: Maximum number of tracks to retrieve (default: None, meaning fetch all tracks)
+        offset: Zero-based index of the first track to retrieve (default: 0)
 
     Returns:
-        A dictionary containing the playlist information and all tracks in the playlist
+        A dictionary containing tracks plus total_track_count, has_more, and next_offset
+        pagination metadata
     """
-    return get_playlist_tracks_impl(make_tidal_request, playlist_id, limit)
+    return get_playlist_tracks_impl(make_tidal_request, playlist_id, limit, offset)
 
 
 @mcp.tool()

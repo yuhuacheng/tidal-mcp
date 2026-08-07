@@ -190,7 +190,8 @@ def get_playlist_tracks(playlist_id: str, session: BrowserSession):
     By default, fetches ALL tracks using automatic pagination.
     """
     limit = request.args.get('limit', default=None, type=int)
-    result, status_code = get_tracks_from_playlist(session, playlist_id, limit)
+    offset = request.args.get('offset', default=0, type=int)
+    result, status_code = get_tracks_from_playlist(session, playlist_id, limit, offset)
     return jsonify(result), status_code
 
 
